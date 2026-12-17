@@ -9,5 +9,8 @@ export interface RegistrationRequest {
 export interface RegistrationResponse {
   id: number;
   fullName: string;
-  message: string;
+  email: string;
+  city: string;
+  postalCode: string;
+  emailUpdates: boolean;
 }

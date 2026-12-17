@@ -1,6 +1,8 @@
 # Registration Full Stack App
 
-A learning project for an end-to-end registration flow: Angular reactive form → Spring Boot REST API → H2 SQL database.
+A learning project for end-to-end registration CRUD: Angular reactive form and NgRx → Spring Boot REST API → H2 SQL database.
+
+The UI creates, lists, loads for editing, updates, and deletes registrations. The API exposes `POST`, `GET`, `PUT`, and `DELETE` under `/api/registrations`.
 
 For a concept-by-concept interview recap, open [REVISION_GUIDE.md](REVISION_GUIDE.md).
 

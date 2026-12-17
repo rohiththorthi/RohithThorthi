@@ -1,10 +1,20 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { map, startWith } from 'rxjs';
 import * as RegistrationActions from './state/registration.actions';
-import { selectRegistrationError, selectSavedRegistration, selectSubmitting } from './state/registration.selectors';
+import {
+  selectDeletingId,
+  selectListError,
+  selectLoadingForEdit,
+  selectLoadingList,
+  selectRegistrationError,
+  selectRegistrations,
+  selectSavedRegistration,
+  selectSelectedForEdit,
+  selectSubmitting
+} from './state/registration.selectors';
 
 @Component({
   selector: 'app-registration',
@@ -13,13 +23,20 @@ import { selectRegistrationError, selectSavedRegistration, selectSubmitting } fr
   templateUrl: './registration.html',
   styleUrl: './registration.css'
 })
-export class RegistrationComponent {
+export class RegistrationComponent implements OnInit {
   private readonly store = inject(Store);
 
   readonly submitting = this.store.selectSignal(selectSubmitting);
   readonly success = this.store.selectSignal(selectSavedRegistration);
   readonly errorMessage = this.store.selectSignal(selectRegistrationError);
+  readonly registrations = this.store.selectSignal(selectRegistrations);
+  readonly loadingList = this.store.selectSignal(selectLoadingList);
+  readonly listError = this.store.selectSignal(selectListError);
+  readonly selectedForEdit = this.store.selectSignal(selectSelectedForEdit);
+  readonly loadingForEdit = this.store.selectSignal(selectLoadingForEdit);
+  readonly deletingId = this.store.selectSignal(selectDeletingId);
   readonly saveAttempted = signal(false);
+  readonly editingId = signal<number | null>(null);
 
   readonly registrationForm = new FormGroup({
     fullName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
@@ -45,15 +62,53 @@ export class RegistrationComponent {
     if (this.success()) {
       this.registrationForm.reset();
       this.saveAttempted.set(false);
+      this.editingId.set(null);
     }
   });
+
+  private readonly populateFormForEdit = effect(() => {
+    const registration = this.selectedForEdit();
+    if (registration) {
+      this.editingId.set(registration.id);
+      this.registrationForm.setValue({
+        fullName: registration.fullName,
+        email: registration.email,
+        city: registration.city,
+        postalCode: registration.postalCode,
+        emailUpdates: registration.emailUpdates
+      });
+    }
+  });
+
+  ngOnInit(): void {
+    this.store.dispatch(RegistrationActions.registrationsLoadRequested());
+  }
 
   submit(): void {
     this.saveAttempted.set(true);
     this.registrationForm.markAllAsTouched();
     if (this.registrationForm.invalid) return;
-    this.store.dispatch(RegistrationActions.registrationSubmitted({
-      request: this.registrationForm.getRawValue()
-    }));
+    const request = this.registrationForm.getRawValue();
+    const id = this.editingId();
+    if (id === null) {
+      this.store.dispatch(RegistrationActions.registrationSubmitted({ request }));
+    } else {
+      this.store.dispatch(RegistrationActions.registrationUpdateRequested({ id, request }));
+    }
+  }
+
+  edit(id: number): void {
+    this.store.dispatch(RegistrationActions.registrationEditRequested({ id }));
+  }
+
+  cancelEdit(): void {
+    this.store.dispatch(RegistrationActions.registrationEditCanceled());
+    this.registrationForm.reset();
+    this.editingId.set(null);
+    this.saveAttempted.set(false);
+  }
+
+  delete(id: number): void {
+    this.store.dispatch(RegistrationActions.registrationDeleteRequested({ id }));
   }
 }

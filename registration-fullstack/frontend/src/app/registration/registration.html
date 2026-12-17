@@ -1,6 +1,6 @@
 <section class="card">
   <p class="eyebrow">REGISTRATION</p>
-  <h1>Create your profile</h1>
+  <h1>{{ editingId() === null ? 'Create your profile' : 'Edit registration' }}</h1>
   <p class="intro">Enter your details below. Required fields are marked with *.</p>
   <p class="progress">{{ validFieldCount() }} of 5 fields valid · {{ canSubmit() ? 'Ready to submit' : 'Complete required fields' }}</p>
   @if (saveAttempted() && registrationForm.invalid) {
@@ -49,13 +49,63 @@
       <input type="checkbox" formControlName="emailUpdates" />
       <span>Send me email updates</span>
     </label>
-    <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Saving…' : 'Register' }}</button>
+    <div class="form-actions">
+      <button type="submit" [disabled]="submitting() || loadingForEdit()">
+        {{ submitting() ? 'Saving…' : editingId() === null ? 'Register' : 'Save changes' }}
+      </button>
+      @if (editingId() !== null) {
+        <button class="secondary" type="button" (click)="cancelEdit()">Cancel edit</button>
+      }
+    </div>
   </form>
 
   @if (success(); as result) {
-    <p class="notice success" role="status">{{ result.message }}. Your registration ID is {{ result.id }}.</p>
+    <p class="notice success" role="status">Registration saved. ID: {{ result.id }}.</p>
   }
   @if (errorMessage(); as message) {
     <p class="notice error" role="alert">{{ message }}</p>
   }
+
+  <section class="list-section" aria-labelledby="registrations-heading">
+    <h2 id="registrations-heading">Saved registrations</h2>
+    @if (loadingList()) {
+      <p class="list-state">Loading saved registrations…</p>
+    }
+    @if (loadingForEdit()) {
+      <p class="list-state">Loading registration details…</p>
+    }
+    @if (listError(); as message) {
+      <p class="notice error" role="alert">{{ message }}</p>
+    }
+    @if (registrations().length === 0 && !loadingList() && !listError()) {
+      <p class="list-state">No registrations saved yet.</p>
+    }
+    @if (registrations().length > 0) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>City</th><th>Postal code</th><th>Updates</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            @for (registration of registrations(); track registration.id) {
+              <tr>
+                <td>{{ registration.id }}</td>
+                <td>{{ registration.fullName }}</td>
+                <td>{{ registration.email }}</td>
+                <td>{{ registration.city }}</td>
+                <td>{{ registration.postalCode }}</td>
+                <td>{{ registration.emailUpdates ? 'Yes' : 'No' }}</td>
+                <td class="row-actions">
+                  <button type="button" class="small-button secondary" (click)="edit(registration.id)">Edit</button>
+                  <button type="button" class="small-button danger" [disabled]="deletingId() === registration.id" (click)="delete(registration.id)">
+                    {{ deletingId() === registration.id ? 'Deleting…' : 'Delete' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
 </section>

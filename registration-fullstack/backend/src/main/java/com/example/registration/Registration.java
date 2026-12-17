@@ -28,6 +28,14 @@ public class Registration {
         this.emailUpdates = emailUpdates;
     }
 
+    public void updateFrom(RegistrationRequest request) {
+        this.fullName = request.fullName();
+        this.email = request.email();
+        this.city = request.city();
+        this.postalCode = request.postalCode();
+        this.emailUpdates = request.emailUpdates();
+    }
+
     public Long getId() { return id; }
     public String getFullName() { return fullName; }
     public String getEmail() { return email; }

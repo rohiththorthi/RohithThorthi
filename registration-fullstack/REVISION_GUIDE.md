@@ -16,23 +16,22 @@ cd backend
 
 Then open `http://localhost:4200`.
 
-## Follow one registration request
+## Follow registration CRUD
 
-1. `frontend/src/app/registration/registration.html` — form controls, validation messages, and submit event.
-2. `frontend/src/app/registration/registration.ts` — typed reactive form, validators, `signal` for submit attempts, `computed` submit readiness, `effect` form reset after success, and NgRx dispatch/selectors.
-3. `frontend/src/app/registration/state/registration.actions.ts` — request, success, and failure actions.
-4. `registration.reducer.ts` and `registration.selectors.ts` — update and select shared submission state.
-5. `registration.effects.ts` — calls the API with RxJS `exhaustMap`, maps success, and catches errors.
-6. `frontend/src/app/registration/registration.service.ts` — `HttpClient` POST; returns an RxJS `Observable`.
-7. `backend/src/main/java/com/example/registration/RegistrationController.java` — REST endpoint at `POST /api/registrations`.
-8. `RegistrationService.java` and `RegistrationRepository.java` — application logic and Spring Data JPA database access.
-9. `Registration.java` and `backend/src/main/resources/schema.sql` — entity-to-table mapping and SQL table definition.
-10. The API response returns through the effect; NgRx state updates and Angular displays the saved registration ID or an error.
+| Operation | Angular path | API path | Backend / database path |
+|---|---|---|---|
+| Create | Form submit → `registrationSubmitted` action → NgRx effect → `HttpClient.post` | `POST /api/registrations` | Controller → service → `repository.save` → H2; response updates NgRx state. |
+| Read list | Component dispatches load action → effect → `HttpClient.get` | `GET /api/registrations` | Controller → service → `repository.findAll` → H2; results render in the table. |
+| Read one | Edit button dispatches edit action → effect → `HttpClient.get(id)` | `GET /api/registrations/{id}` | Service loads the row; Angular effect fills the form for editing. |
+| Update | Edit form submit → update action → effect → `HttpClient.put` | `PUT /api/registrations/{id}` | Service finds the entity, changes fields, and saves it; reducer replaces the row. |
+| Delete | Delete button dispatches delete action → effect → `HttpClient.delete` | `DELETE /api/registrations/{id}` | Service finds and deletes the entity; reducer removes the row. |
+
+Key files: `frontend/src/app/registration/registration.html` (form/table), `registration.ts` (typed form, `signal`, `computed`, `effect`, action dispatch), `state/registration.actions.ts`, `registration.reducer.ts`, `registration.selectors.ts`, `registration.effects.ts` (RxJS async flows), and `registration.service.ts` (`HttpClient`). The backend controller routes requests to the service and JPA repository; `Registration.java` maps to the table in `backend/src/main/resources/schema.sql`.
 
 ## Interview answer
 
-“I built a standalone Angular registration screen using a typed reactive form. Validators run on the client for immediate feedback. The component dispatches an NgRx action; an effect calls an injectable `HttpClient` service using RxJS, then dispatches success or failure. The reducer updates state and selectors expose it to the component. Signals provide reactive UI state: `computed` derives whether the form can submit, and `effect` resets the form after a successful save. The Spring Boot controller validates the payload, delegates to a service, and the repository persists the entity to H2 using the SQL schema.”
+“I built a standalone Angular CRUD screen using a typed reactive form. It validates inputs, lists saved registrations, loads a selected row for editing, updates it, and deletes it. The component dispatches NgRx actions; effects call an injectable `HttpClient` service using RxJS and dispatch success or failure. The reducer updates shared state and selectors expose it to the UI. Signals provide local reactive UI state. On the backend, Spring Boot controllers validate and route requests to a service and JPA repository, which persists changes to H2 using a SQL schema.”
 
 ## Topics to add in later practice
 
-This slice demonstrates the form-to-database flow, routing, `signal`/`computed`/`effect`, RxJS operators, NgRx actions/reducer/selectors/effects, HttpClient, Java REST, and SQL. Cloud deployment remains a separate next step.
+This slice demonstrates CRUD, routing, `signal`/`computed`/`effect`, RxJS operators, NgRx actions/reducer/selectors/effects, HttpClient, Java REST, and SQL. Cloud deployment remains a separate next step.
