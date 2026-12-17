@@ -1,0 +1,61 @@
+<section class="card">
+  <p class="eyebrow">REGISTRATION</p>
+  <h1>Create your profile</h1>
+  <p class="intro">Enter your details below. Required fields are marked with *.</p>
+  <p class="progress">{{ validFieldCount() }} of 5 fields valid · {{ canSubmit() ? 'Ready to submit' : 'Complete required fields' }}</p>
+  @if (saveAttempted() && registrationForm.invalid) {
+    <p class="notice error" role="status">Please correct the highlighted fields before submitting.</p>
+  }
+
+  <form [formGroup]="registrationForm" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="fullName">Full name <span>*</span></label>
+      <input id="fullName" autocomplete="name" formControlName="fullName" />
+      @if (registrationForm.controls.fullName.touched && registrationForm.controls.fullName.hasError('required')) {
+        <small>Full name is required.</small>
+      } @else if (registrationForm.controls.fullName.touched && registrationForm.controls.fullName.hasError('minlength')) {
+        <small>Enter at least 2 characters.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email <span>*</span></label>
+      <input id="email" type="email" autocomplete="email" formControlName="email" />
+      @if (registrationForm.controls.email.touched && registrationForm.controls.email.hasError('required')) {
+        <small>Email is required.</small>
+      } @else if (registrationForm.controls.email.touched && registrationForm.controls.email.hasError('email')) {
+        <small>Enter a valid email address.</small>
+      }
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="city">City <span>*</span></label>
+        <input id="city" autocomplete="address-level2" formControlName="city" />
+        @if (registrationForm.controls.city.touched && registrationForm.controls.city.hasError('required')) {
+          <small>City is required.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="postalCode">Postal code <span>*</span></label>
+        <input id="postalCode" autocomplete="postal-code" formControlName="postalCode" />
+        @if (registrationForm.controls.postalCode.touched && registrationForm.controls.postalCode.hasError('required')) {
+          <small>Postal code is required.</small>
+        }
+      </div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" formControlName="emailUpdates" />
+      <span>Send me email updates</span>
+    </label>
+    <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Saving…' : 'Register' }}</button>
+  </form>
+
+  @if (success(); as result) {
+    <p class="notice success" role="status">{{ result.message }}. Your registration ID is {{ result.id }}.</p>
+  }
+  @if (errorMessage(); as message) {
+    <p class="notice error" role="alert">{{ message }}</p>
+  }
+</section>
