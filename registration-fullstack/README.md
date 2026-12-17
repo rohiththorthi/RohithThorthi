@@ -1,5 +1,10 @@
 # Registration Full Stack App
 
+
+
+<img width="1817" height="773" alt="image" src="https://github.com/user-attachments/assets/c4755ce9-16f8-4a06-94b2-6da5d0b9abe0" />
+
+
 A learning project for an end-to-end registration flow: Angular reactive form → Spring Boot REST API → H2 SQL database.
 
 For a concept-by-concept interview recap, open [REVISION_GUIDE.md](REVISION_GUIDE.md).
